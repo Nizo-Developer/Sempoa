@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Belajar Interaktif</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for modern feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-slate-950 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-amber-500 text-slate-950 p-2 rounded-lg font-bold flex items-center justify-center">
+                        <i class="fa-solid fa-calculator text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-wider block leading-tight">SEMPOA MASTER</span>
+                        <span class="text-xs text-amber-400 font-medium">Kebutuhan Interview Kerja</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-4">
+                    <a href="#simulator-section" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-800 transition">Simulator</a>
+                    <a href="#materi-section" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-800 transition">Materi Belajar</a>
+                    <a href="#quiz-section" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-800 transition">Kuis Kilat</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Workspace Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- LEFT COLUMN: The Interactive Virtual Abacus Simulator (7 Columns wide on large screens) -->
+        <section id="simulator-section" class="lg:col-span-7 flex flex-col space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span class="p-1.5 bg-amber-100 text-amber-700 rounded-lg"><i class="fa-solid fa-sliders"></i></span>
+                            Sempoa Interaktif (5 Tiang)
+                        </h2>
+                        <p class="text-slate-500 text-xs mt-0.5">Ketuk/klik manik sempoa untuk menggerakkannya secara dinamis.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetAbacus()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Reset Sempoa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- THE VIRTUAL ABACUS COMPONENT -->
+                <div class="bg-amber-50/70 rounded-2xl p-4 sm:p-6 border-4 border-amber-800 shadow-md relative overflow-hidden">
+                    <!-- Value Readout Badge -->
+                    <div id="abacus-val-badge" class="absolute top-2 left-2 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg shadow font-mono flex items-center gap-2 z-10">
+                        <span class="text-amber-400">NILAI:</span>
+                        <span id="abacus-total-value" class="font-bold text-sm tracking-widest">00000</span>
+                    </div>
+
+                    <!-- Inner Abacus Wire Frame -->
+                    <div class="bg-amber-100 rounded-lg p-2 relative flex justify-around select-none h-[340px] border border-amber-900/10">
+                        
+                        <!-- Horizontal Divider Beam Background (Solid bar running across) -->
+                        <div class="absolute left-0 right-0 top-[100px] h-3 bg-amber-900 shadow-md border-y border-amber-950 z-10 pointer-events-none"></div>
+
+                        <!-- Rod Controller Loops -->
+                        <!-- Rod 1: Puluh Ribuan -->
+                        <div class="flex flex-col justify-between items-center w-14 relative z-20" id="rod-0">
+                            <!-- Integrated Vertical Wire Rod (Always Centered) -->
+                            <div class="absolute inset-y-0 w-1 bg-slate-400 shadow-inner rounded-full -z-10 pointer-events-none"></div>
+                            <!-- Integrated Alignment Pin Dot (Always Centered over Horizontal Beam) -->
+                            <div class="absolute top-[103px] w-1.5 h-1.5 rounded-full bg-amber-100 z-30 pointer-events-none shadow-sm"></div>
+                            
+                            <!-- Upper Deck (Heaven Bead, Val 5) -->
+                            <div class="h-[90px] relative w-full flex justify-center">
+                                <div id="bead-0-upper" onclick="toggleUpperBead(0)" class="absolute top-1 w-12 h-6 bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 border border-amber-800 rounded-full cursor-pointer shadow-md transition-all duration-200 transform"></div>
+                            </div>
+                            <!-- Lower Deck (Earth Beads, Val 1 each) -->
+                            <div class="h-[210px] relative w-full flex flex-col justify-end items-center pb-2">
+                                <div id="bead-0-lower-1" onclick="clickLowerBead(0, 1)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-0-lower-2" onclick="clickLowerBead(0, 2)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-0-lower-3" onclick="clickLowerBead(0, 3)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-0-lower-4" onclick="clickLowerBead(0, 4)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Rod 2: Ribuan -->
+                        <div class="flex flex-col justify-between items-center w-14 relative z-20" id="rod-1">
+                            <!-- Integrated Vertical Wire Rod (Always Centered) -->
+                            <div class="absolute inset-y-0 w-1 bg-slate-400 shadow-inner rounded-full -z-10 pointer-events-none"></div>
+                            <!-- Integrated Alignment Pin Dot (Always Centered over Horizontal Beam) -->
+                            <div class="absolute top-[103px] w-1.5 h-1.5 rounded-full bg-amber-100 z-30 pointer-events-none shadow-sm"></div>
+                            
+                            <!-- Upper Deck -->
+                            <div class="h-[90px] relative w-full flex justify-center">
+                                <div id="bead-1-upper" onclick="toggleUpperBead(1)" class="absolute top-1 w-12 h-6 bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 border border-amber-800 rounded-full cursor-pointer shadow-md transition-all duration-200 transform"></div>
+                            </div>
+                            <!-- Lower Deck -->
+                            <div class="h-[210px] relative w-full flex flex-col justify-end items-center pb-2">
+                                <div id="bead-1-lower-1" onclick="clickLowerBead(1, 1)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-1-lower-2" onclick="clickLowerBead(1, 2)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-1-lower-3" onclick="clickLowerBead(1, 3)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-1-lower-4" onclick="clickLowerBead(1, 4)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Rod 3: Ratusan -->
+                        <div class="flex flex-col justify-between items-center w-14 relative z-20" id="rod-2">
+                            <!-- Integrated Vertical Wire Rod (Always Centered) -->
+                            <div class="absolute inset-y-0 w-1 bg-slate-400 shadow-inner rounded-full -z-10 pointer-events-none"></div>
+                            <!-- Integrated Alignment Pin Dot (Always Centered over Horizontal Beam) -->
+                            <div class="absolute top-[103px] w-1.5 h-1.5 rounded-full bg-amber-100 z-30 pointer-events-none shadow-sm"></div>
+                            
+                            <!-- Upper Deck -->
+                            <div class="h-[90px] relative w-full flex justify-center">
+                                <div id="bead-2-upper" onclick="toggleUpperBead(2)" class="absolute top-1 w-12 h-6 bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 border border-amber-800 rounded-full cursor-pointer shadow-md transition-all duration-200 transform"></div>
+                            </div>
+                            <!-- Lower Deck -->
+                            <div class="h-[210px] relative w-full flex flex-col justify-end items-center pb-2">
+                                <div id="bead-2-lower-1" onclick="clickLowerBead(2, 1)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-2-lower-2" onclick="clickLowerBead(2, 2)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-2-lower-3" onclick="clickLowerBead(2, 3)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-2-lower-4" onclick="clickLowerBead(2, 4)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Rod 4: Puluhan -->
+                        <div class="flex flex-col justify-between items-center w-14 relative z-20" id="rod-3">
+                            <!-- Integrated Vertical Wire Rod (Always Centered) -->
+                            <div class="absolute inset-y-0 w-1 bg-slate-400 shadow-inner rounded-full -z-10 pointer-events-none"></div>
+                            <!-- Integrated Alignment Pin Dot (Always Centered over Horizontal Beam) -->
+                            <div class="absolute top-[103px] w-1.5 h-1.5 rounded-full bg-amber-100 z-30 pointer-events-none shadow-sm"></div>
+                            
+                            <!-- Upper Deck -->
+                            <div class="h-[90px] relative w-full flex justify-center">
+                                <div id="bead-3-upper" onclick="toggleUpperBead(3)" class="absolute top-1 w-12 h-6 bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 border border-amber-800 rounded-full cursor-pointer shadow-md transition-all duration-200 transform"></div>
+                            </div>
+                            <!-- Lower Deck -->
+                            <div class="h-[210px] relative w-full flex flex-col justify-end items-center pb-2">
+                                <div id="bead-3-lower-1" onclick="clickLowerBead(3, 1)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-3-lower-2" onclick="clickLowerBead(3, 2)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-3-lower-3" onclick="clickLowerBead(3, 3)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-3-lower-4" onclick="clickLowerBead(3, 4)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Rod 5: Satuan (Ones) -->
+                        <div class="flex flex-col justify-between items-center w-14 relative z-20" id="rod-4">
+                            <!-- Integrated Vertical Wire Rod (Always Centered) -->
+                            <div class="absolute inset-y-0 w-1 bg-slate-400 shadow-inner rounded-full -z-10 pointer-events-none"></div>
+                            <!-- Integrated Alignment Pin Dot (Always Centered over Horizontal Beam) -->
+                            <div class="absolute top-[103px] w-1.5 h-1.5 rounded-full bg-amber-100 z-30 pointer-events-none shadow-sm"></div>
+                            
+                            <!-- Upper Deck -->
+                            <div class="h-[90px] relative w-full flex justify-center">
+                                <div id="bead-4-upper" onclick="toggleUpperBead(4)" class="absolute top-1 w-12 h-6 bg-gradient-to-b from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 border border-amber-800 rounded-full cursor-pointer shadow-md transition-all duration-200 transform"></div>
+                            </div>
+                            <!-- Lower Deck -->
+                            <div class="h-[210px] relative w-full flex flex-col justify-end items-center pb-2">
+                                <div id="bead-4-lower-1" onclick="clickLowerBead(4, 1)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-4-lower-2" onclick="clickLowerBead(4, 2)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-4-lower-3" onclick="clickLowerBead(4, 3)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                                <div id="bead-4-lower-4" onclick="clickLowerBead(4, 4)" class="absolute w-12 h-6 bg-gradient-to-b from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 border border-slate-800 rounded-full cursor-pointer shadow-md transition-all duration-200"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <!-- Bottom Label Rods Info -->
+                    <div class="flex justify-around text-[10px] font-bold text-slate-500 mt-2 px-1 text-center">
+                        <div class="w-14">P. Ribuan<br>(10.000)</div>
+                        <div class="w-14">Ribuan<br>(1.000)</div>
+                        <div class="w-14">Ratusan<br>(100)</div>
+                        <div class="w-14">Puluhan<br>(10)</div>
+                        <div class="w-14 text-indigo-600">Satuan<br>(1)</div>
+                    </div>
+                </div>
+
+                <!-- Live Dynamic Explanation Panel -->
+                <div id="abacus-explanation-panel" class="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-slate-700 block mb-0.5">Nilai per Kolom:</span>
+                        <div class="flex gap-2 font-mono text-slate-500">
+                            <span>[PR: <strong id="val-rod-0" class="text-slate-800">0</strong>]</span>
+                            <span>[R: <strong id="val-rod-1" class="text-slate-800">0</strong>]</span>
+                            <span>[Rts: <strong id="val-rod-2" class="text-slate-800">0</strong>]</span>
+                            <span>[Plh: <strong id="val-rod-3" class="text-slate-800">0</strong>]</span>
+                            <span>[Sat: <strong id="val-rod-4" class="text-indigo-600">0</strong>]</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-400 block text-[10px]">Total Dibaca:</span>
+                        <span id="abacus-total-friendly" class="font-extrabold text-indigo-600 text-sm">Nol</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toast / Notification Alert Box -->
+            <div id="toast" class="hidden transform transition-all duration-300 p-4 rounded-xl flex items-center justify-between shadow-md">
+                <div class="flex items-center gap-2">
+                    <span id="toast-icon"></span>
+                    <span id="toast-message" class="text-xs font-semibold text-left"></span>
+                </div>
+                <button onclick="hideToast()" class="text-xs font-bold hover:opacity-80 ml-3"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Quick Interactive Helper Tool -->
+            <div id="quick-helper-tool" class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 shadow-sm">
+                <h3 class="font-bold text-indigo-950 text-sm flex items-center gap-2 mb-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    Bantuan Cepat Paham Angka Sempoa
+                </h3>
+                <p class="text-slate-600 text-xs mb-3">Klik tombol di bawah untuk meminta simulator memasang angka contoh tertentu secara otomatis agar Anda bisa melihat susunan maniknya secara langsung:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="presetAbacusValue(3)" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">Set Angka 3</button>
+                    <button onclick="presetAbacusValue(5)" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">Set Angka 5</button>
+                    <button onclick="presetAbacusValue(9)" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">Set Angka 9</button>
+                    <button onclick="presetAbacusValue(12)" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">Set Angka 12</button>
+                    <button onclick="presetAbacusValue(75)" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">Set Angka 75</button>
+                    <button onclick="presetAbacusValue(384)" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">Set Angka 384</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Interactive Lesson Materials & Quiz tabs (5 Columns wide) -->
+        <section class="lg:col-span-5 flex flex-col space-y-6">
+            
+            <!-- Tab Controls -->
+            <div class="bg-white p-2 rounded-xl shadow-sm border border-slate-200 flex space-x-1 flex-wrap gap-y-1 sm:gap-y-0">
+                <button onclick="switchTab('materi-pengenalan')" id="tab-btn-materi-pengenalan" class="tab-btn flex-1 py-2 text-center text-xs font-bold rounded-lg bg-indigo-600 text-white transition-all">
+                    1. Angka
+                </button>
+                <button onclick="switchTab('materi-temankecil')" id="tab-btn-materi-temankecil" class="tab-btn flex-1 py-2 text-center text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all">
+                    2. Teman Kecil
+                </button>
+                <button onclick="switchTab('materi-temanbesar')" id="tab-btn-materi-temanbesar" class="tab-btn flex-1 py-2 text-center text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all">
+                    3. Teman Besar
+                </button>
+                <button onclick="switchTab('tab-kuis')" id="tab-btn-tab-kuis" class="tab-btn flex-1 py-2 text-center text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-trophy text-amber-500 text-[10px]"></i> Kuis
+                </button>
+            </div>
+
+            <!-- INTERACTIVE FORMULA WALKER (Pulsing step-by-step active demo container) -->
+            <div id="formula-walker-container" class="hidden bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-2xl p-5 shadow-xl border-2 border-indigo-400 animate-pulse-slow space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] bg-indigo-500 text-white font-bold px-2 py-0.5 rounded-full uppercase tracking-widest">Asisten Visual</span>
+                    <button onclick="closeFormulaWalker()" class="text-xs text-indigo-200 hover:text-white"><i class="fa-solid fa-xmark"></i> Tutup Demo</button>
+                </div>
+                <h4 id="walker-title" class="text-sm font-bold text-amber-400"></h4>
+                
+                <!-- Step Visual Circle Indicators -->
+                <div class="flex items-center gap-2 py-1" id="walker-steps-indicator">
+                    <!-- Dynamic bullets -->
+                </div>
+
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-white/10 text-xs">
+                    <p id="walker-text" class="leading-relaxed"></p>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <button id="walker-prev-btn" onclick="prevWalkerStep()" class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition disabled:opacity-40 disabled:pointer-events-none">
+                        <i class="fa-solid fa-chevron-left"></i> Kembali
+                    </button>
+                    <button id="walker-next-btn" onclick="nextWalkerStep()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold px-4 py-1.5 rounded-lg transition">
+                        Lanjut <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Pengenalan Angka & Aturan Nilai -->
+            <div id="materi-pengenalan" class="tab-content bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-xs text-indigo-600 font-bold uppercase tracking-wider">HARI 1 - MATERI DASAR</span>
+                    <h3 class="text-lg font-bold text-slate-900">Bentuk & Nilai Angka Sempoa</h3>
+                </div>
+
+                <div class="space-y-3 text-slate-600 text-xs leading-relaxed">
+                    <p>Sempoa Soroban menggunakan struktur **1 manik atas** dan **4 manik bawah** per tiang:</p>
+                    
+                    <div class="p-3 bg-amber-50/50 rounded-xl border border-amber-100 space-y-2">
+                        <div class="flex items-start gap-2">
+                            <span class="text-amber-600 font-extrabold">•</span>
+                            <span><strong>Manik Atas (Surgawi):</strong> Bernilai <strong>5</strong> jika diturunkan ke garis tengah pembatas. Jari yang dipakai: <strong>Telunjuk</strong>.</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-slate-600 font-extrabold">•</span>
+                            <span><strong>Manik Bawah (Duniawi):</strong> Masing-masing bernilai <strong>1</strong> jika dinaikkan ke pembatas tengah. Jari yang dipakai: <strong>Jempol</strong> (menaikkan) dan <strong>Telunjuk</strong> (menurunkan).</span>
+                        </div>
+                    </div>
+
+                    <h4 class="font-bold text-slate-800 text-sm mt-4">Aturan Dasar Membaca Angka 0 - 9:</h4>
+                    <ul class="space-y-2 list-none pl-0">
+                        <li class="flex items-center justify-between border-b border-slate-100 py-1">
+                            <span><strong>Angka 0:</strong> Semua manik kosong (menjauhi garis pembatas).</span>
+                            <button onclick="presetAbacusValue(0)" class="text-[10px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 px-2 py-1 rounded font-semibold transition">Set 0</button>
+                        </li>
+                        <li class="flex items-center justify-between border-b border-slate-100 py-1">
+                            <span><strong>Angka 1 s/d 4:</strong> Naikkan 1 s/d 4 manik bawah ke atas menggunakan <strong>Jempol</strong>.</span>
+                            <button onclick="presetAbacusValue(4)" class="text-[10px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 px-2 py-1 rounded font-semibold transition">Uji Angka 4</button>
+                        </li>
+                        <li class="flex items-center justify-between border-b border-slate-100 py-1">
+                            <span><strong>Angka 5:</strong> Cukup turunkan 1 manik atas menggunakan <strong>Telunjuk</strong>.</span>
+                            <button onclick="presetAbacusValue(5)" class="text-[10px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 px-2 py-1 rounded font-semibold transition">Uji Angka 5</button>
+                        </li>
+                        <li class="flex items-center justify-between py-1">
+                            <span><strong>Angka 6 s/d 9:</strong> Kombinasi manik atas (5) + manik bawah (1 s/d 4). Cubit bersamaan!</span>
+                            <button onclick="presetAbacusValue(8)" class="text-[10px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 px-2 py-1 rounded font-semibold transition">Uji Angka 8</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab 2: Rumus Teman Kecil (Kelipatan 5) -->
+            <div id="materi-temankecil" class="tab-content bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hidden space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-xs text-indigo-600 font-bold uppercase tracking-wider">HARI 2 - METODE DASAR</span>
+                    <h3 class="text-lg font-bold text-slate-900">Konsep Rumus Teman Kecil (5)</h3>
+                </div>
+
+                <div class="space-y-3 text-slate-600 text-xs leading-relaxed">
+                    <p><strong>Teman Kecil</strong> dipakai saat kita ingin menjumlahkan angka, namun manik bawah tidak cukup, sedangkan manik atas (bernilai 5) masih menganggur (berada di atas).</p>
+                    
+                    <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 mb-3">
+                        <span class="font-bold text-indigo-950 block mb-1">🔑 Ingat Pasangan Teman Kecil (Total = 5):</span>
+                        <div class="grid grid-cols-4 gap-1 text-center font-bold text-xs text-indigo-900">
+                            <div class="bg-white p-1 rounded border">1 ↔ 4</div>
+                            <div class="bg-white p-1 rounded border">2 ↔ 3</div>
+                            <div class="bg-white p-1 rounded border">3 ↔ 2</div>
+                            <div class="bg-white p-1 rounded border">4 ↔ 1</div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+                        <span class="font-bold text-amber-900 block mb-1">⭐ Rumus Tambah (+) Teman Kecil:</span>
+                        <p class="font-semibold text-slate-700">"Turunkan 5 (Manik Atas), lalu Buang Temannya (di Manik Bawah)"</p>
+                    </div>
+
+                    <h4 class="font-bold text-slate-800 text-sm mt-3">Demo Interaktif Penjumlahan Teman Kecil:</h4>
+                    <p class="text-slate-500 text-[10px] -mt-2">Klik tombol di bawah ini untuk memulai panduan langkah demi langkah pada simulator:</p>
+                    
+                    <div class="space-y-2">
+                        <button onclick="startFormulaWalker('TC_2_3')" class="w-full text-left bg-slate-50 hover:bg-slate-150 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center transition">
+                            <div>
+                                <span class="font-bold text-slate-800">Demo Kasus: 2 + 3</span>
+                                <span class="block text-[10px] text-slate-400">Gunakan Teman Kecil dari 3, yaitu 2</span>
+                            </div>
+                            <span class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-[10px] px-2.5 py-1 rounded transition">Mulai Demo</span>
+                        </button>
+                        
+                        <button onclick="startFormulaWalker('TC_4_4')" class="w-full text-left bg-slate-50 hover:bg-slate-150 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center transition">
+                            <div>
+                                <span class="font-bold text-slate-800">Demo Kasus: 4 + 4</span>
+                                <span class="block text-[10px] text-slate-400">Gunakan Teman Kecil dari 4, yaitu 1</span>
+                            </div>
+                            <span class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-[10px] px-2.5 py-1 rounded transition">Mulai Demo</span>
+                        </button>
+
+                        <button onclick="startFormulaWalker('TC_3_2')" class="w-full text-left bg-slate-50 hover:bg-slate-150 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center transition">
+                            <div>
+                                <span class="font-bold text-slate-800">Demo Kasus: 3 + 2</span>
+                                <span class="block text-[10px] text-slate-400">Gunakan Teman Kecil dari 2, yaitu 3</span>
+                            </div>
+                            <span class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-[10px] px-2.5 py-1 rounded transition">Mulai Demo</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Rumus Teman Besar (Kelipatan 10) -->
+            <div id="materi-temanbesar" class="tab-content bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hidden space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-xs text-indigo-600 font-bold uppercase tracking-wider">HARI 2 - METODE LANJUTAN</span>
+                    <h3 class="text-lg font-bold text-slate-900">Konsep Rumus Teman Besar (10)</h3>
+                </div>
+
+                <div class="space-y-3 text-slate-600 text-xs leading-relaxed">
+                    <p><strong>Teman Besar</strong> dipakai saat manik-manik di suatu tiang sudah tidak muat sama sekali (manik atas 5 sudah turun, manik bawah juga sudah naik). Kita harus meminjam tiang kiri (Puluhan, $+10$).</p>
+                    
+                    <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 mb-3">
+                        <span class="font-bold text-indigo-950 block mb-1">🔑 Ingat Pasangan Teman Besar (Total = 10):</span>
+                        <div class="grid grid-cols-5 gap-1 text-center font-bold text-[10px] text-indigo-900">
+                            <div class="bg-white p-1 rounded border">9 ↔ 1</div>
+                            <div class="bg-white p-1 rounded border">8 ↔ 2</div>
+                            <div class="bg-white p-1 rounded border">7 ↔ 3</div>
+                            <div class="bg-white p-1 rounded border">6 ↔ 4</div>
+                            <div class="bg-white p-1 rounded border">5 ↔ 5</div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-indigo-950 text-white rounded-xl border border-indigo-900">
+                        <span class="font-bold text-amber-400 block mb-1">⭐ Rumus Tambah (+) Teman Besar:</span>
+                        <p class="font-semibold text-slate-200">"Naikkan 1 di Tiang Kiri (+10), lalu Buang Temannya di Tiang Aktif"</p>
+                    </div>
+
+                    <h4 class="font-bold text-slate-800 text-sm mt-3">Demo Interaktif Penjumlahan Teman Besar:</h4>
+                    <p class="text-slate-500 text-[10px] -mt-2">Klik tombol di bawah ini untuk memulai panduan langkah demi langkah pada simulator:</p>
+                    
+                    <div class="space-y-2">
+                        <button onclick="startFormulaWalker('TB_9_6')" class="w-full text-left bg-slate-50 hover:bg-slate-150 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center transition">
+                            <div>
+                                <span class="font-bold text-slate-800">Demo Kasus: 9 + 6</span>
+                                <span class="block text-[10px] text-slate-400">Gunakan Teman Besar dari 6, yaitu 4</span>
+                            </div>
+                            <span class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-[10px] px-2.5 py-1 rounded transition">Mulai Demo</span>
+                        </button>
+                        
+                        <button onclick="startFormulaWalker('TB_4_8')" class="w-full text-left bg-slate-50 hover:bg-slate-150 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center transition">
+                            <div>
+                                <span class="font-bold text-slate-800">Demo Kasus: 4 + 8</span>
+                                <span class="block text-[10px] text-slate-400">Gunakan Teman Besar dari 8, yaitu 2</span>
+                            </div>
+                            <span class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-[10px] px-2.5 py-1 rounded transition">Mulai Demo</span>
+                        </button>
+
+                        <button onclick="startFormulaWalker('TB_6_7')" class="w-full text-left bg-slate-50 hover:bg-slate-150 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center transition">
+                            <div>
+                                <span class="font-bold text-slate-800">Demo Kasus: 6 + 7</span>
+                                <span class="block text-[10px] text-slate-400">Gunakan Teman Besar dari 7, yaitu 3</span>
+                            </div>
+                            <span class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-[10px] px-2.5 py-1 rounded transition">Mulai Demo</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Interactive Quiz & Practice -->
+            <div id="tab-kuis" class="tab-content bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hidden space-y-4">
+                
+                <!-- SCREEN 1: QUIZ SETUP -->
+                <div id="quiz-setup-screen" class="space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <span class="text-xs text-indigo-600 font-bold uppercase tracking-wider">MODE SELEKSI KERJA</span>
+                        <h3 class="text-lg font-bold text-slate-900">Konfigurasi Simulasi Tes</h3>
+                        <p class="text-slate-500 text-xs mt-0.5">Pilih format ujian di bawah ini sebelum memulai kuis.</p>
+                    </div>
+
+                    <!-- Setup Form Inputs -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tingkat Kesulitan:</label>
+                            <select id="setup-quiz-level" onchange="updateSetupView()" class="w-full text-xs border border-slate-200 p-2.5 rounded-lg bg-slate-50 font-semibold focus:ring-2 focus:ring-indigo-500">
+                                <option value="easy">Level 1: Tanpa Rumus (Mudah)</option>
+                                <option value="medium">Level 2: Teman Kecil (Sedang)</option>
+                                <option value="hard">Level 3: Teman Besar (Sulit)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tipe Kuis:</label>
+                            <select id="setup-quiz-type" onchange="updateSetupView()" class="w-full text-xs border border-slate-200 p-2.5 rounded-lg bg-slate-50 font-semibold focus:ring-2 focus:ring-indigo-500">
+                                <option value="read-abacus">Membaca Manik Sempoa</option>
+                                <option value="solve-equation">Hitung Operasi Matematika</option>
+                            </select>
+                        </div>
+
+                        <!-- Quiz Mode Selector -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mode Kuis:</label>
+                            <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                                <button type="button" id="setup-mode-timed-btn" onclick="setQuizMode('timed')" class="flex-1 py-1.5 text-center text-[11px] font-bold rounded bg-indigo-600 text-white shadow-sm transition">
+                                    ⏱️ Dengan Waktu
+                                </button>
+                                <button type="button" id="setup-mode-endless-btn" onclick="setQuizMode('endless')" class="flex-1 py-1.5 text-center text-[11px] font-bold rounded text-slate-500 hover:text-slate-800 transition">
+                                    ♾️ Tanpa Batas (Endless)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="setup-duration-section">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Durasi Ujian:</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" id="timer-10-btn" onclick="selectDuration(10)" class="duration-btn py-2 text-center text-xs font-bold rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition-all">
+                                    10 Detik
+                                </button>
+                                <button type="button" id="timer-30-btn" onclick="selectDuration(30)" class="duration-btn py-2 text-center text-xs font-bold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all">
+                                    30 Detik
+                                </button>
+                                <button type="button" id="timer-60-btn" onclick="selectDuration(60)" class="duration-btn py-2 text-center text-xs font-bold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all">
+                                    1 Menit
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mode Transisi Jeda:</label>
+                            <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                                <button type="button" id="setup-mode-biasa-btn" onclick="setQuizTransitionMode('biasa')" class="flex-1 py-1.5 text-center text-[11px] font-bold rounded bg-white text-slate-800 shadow-sm transition">
+                                    Biasa (Jeda 1.5s)
+                                </button>
+                                <button type="button" id="setup-mode-kilat-btn" onclick="setQuizTransitionMode('kilat')" class="flex-1 py-1.5 text-center text-[11px] font-bold rounded text-slate-500 hover:text-slate-800 transition">
+                                    ⚡ Kilat (Instan)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Best Score Display -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-amber-100 p-2 rounded-lg text-amber-700">
+                                <i class="fa-solid fa-trophy text-sm"></i>
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-amber-800 font-extrabold uppercase tracking-wider block">Skor Terbaik Konfigurasi Ini</span>
+                                <div class="text-xs font-bold text-slate-900" id="best-score-display">0 Poin</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 text-sm transform active:scale-95">
+                        <i class="fa-solid fa-play"></i> Mulai Kuis Sekarang
+                    </button>
+                </div>
+
+                <!-- SCREEN 2: ACTIVE QUIZ -->
+                <div id="quiz-active-screen" class="space-y-4 hidden">
+                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">Sisa Waktu:</span>
+                            <span id="quiz-timer" class="text-sm font-extrabold text-red-600 bg-red-50 border border-red-100 px-2.5 py-0.5 rounded-lg font-mono">10s</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">Skor:</span>
+                            <span id="quiz-live-score" class="text-sm font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg">0</span>
+                        </div>
+                        <button id="quiz-exit-btn" onclick="handleQuizExit()" class="text-xs text-slate-400 hover:text-red-600 font-bold flex items-center gap-1 transition">
+                            <i class="fa-solid fa-right-from-bracket"></i> Batal
+                        </button>
+                    </div>
+
+                    <!-- Mini Transition Toggle Inside Active Game -->
+                    <div class="bg-slate-50 border border-slate-200 p-2 rounded-xl flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> Mode Jeda Transisi:
+                        </span>
+                        <div class="flex gap-1 bg-slate-200 p-0.5 rounded-lg">
+                            <button type="button" id="active-mode-biasa-btn" onclick="setQuizTransitionMode('biasa')" class="px-2 py-0.5 text-[10px] font-bold rounded">
+                                Biasa
+                            </button>
+                            <button type="button" id="active-mode-kilat-btn" onclick="setQuizTransitionMode('kilat')" class="px-2 py-0.5 text-[10px] font-bold rounded">
+                                ⚡ Kilat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question Card Container -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-150 text-center relative overflow-hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[10px] text-indigo-500 font-extrabold uppercase tracking-widest block" id="quiz-prompt-type">Pertanyaan Kuis</span>
+                            <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">Nilai Soal: <span id="current-question-pot">10</span></span>
+                        </div>
+                        
+                        <!-- Question Text Area -->
+                        <div class="min-h-[60px] flex flex-col justify-center items-center">
+                            <p id="question-text" class="text-xl md:text-2xl font-extrabold text-slate-950 tracking-wide"></p>
+                            <p id="question-subtext" class="text-xs text-slate-500 mt-2"></p>
+                        </div>
+                    </div>
+
+                    <!-- Answer Options / Input Area -->
+                    <div id="quiz-interaction-area" class="space-y-3">
+                        <!-- Injected dynamic content -->
+                    </div>
+
+                    <!-- Skip Question & Help Tips -->
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <button onclick="skipQuestion()" class="text-slate-400 hover:text-slate-600 transition font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-forward-step"></i> Lewati Soal
+                        </button>
+                        <span class="text-slate-400 text-[10px] italic">Sistem akan acak otomatis</span>
+                    </div>
+                </div>
+
+                <!-- SCREEN 3: QUIZ RESULT -->
+                <div id="quiz-result-screen" class="space-y-5 hidden text-center py-4">
+                    <div class="inline-flex items-center justify-center bg-indigo-50 text-indigo-600 w-14 h-14 rounded-full text-2xl mb-1">
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Simulasi Selesai!</h3>
+                        <p class="text-slate-500 text-xs mt-1">Sesi kuis Anda telah diselesaikan. Berikut rangkuman hasil:</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 max-w-xs mx-auto my-3">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="text-[9px] text-slate-400 font-bold block uppercase mb-1">Total Skor</span>
+                            <span class="text-xl font-extrabold text-indigo-600" id="result-final-score">0</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <span class="text-[9px] text-slate-400 font-bold block uppercase mb-1">Benar</span>
+                            <span class="text-xl font-extrabold text-emerald-600" id="result-correct-count">0</span>
+                        </div>
+                    </div>
+
+                    <!-- High Score Achievement Alert -->
+                    <div id="new-record-alert" class="hidden bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold p-3 rounded-xl max-w-xs mx-auto flex items-center justify-center gap-2 animate-bounce">
+                        🏆 Rekor Terbaik Baru Telah Terpecahkan!
+                    </div>
+
+                    <div class="flex flex-col gap-2 max-w-xs mx-auto pt-2">
+                        <button onclick="restartQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+                            Main Lagi (Konfigurasi Sama)
+                        </button>
+                        <button onclick="backToQuizSetup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+                            Ganti Konfigurasi Ujian
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Hidden configuration trackers -->
+    <input type="hidden" id="quiz-level" value="easy">
+    <input type="hidden" id="quiz-type" value="read-abacus">
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Global Abacus State
+        // Array represent each rod: 0 = Ten Thousands, 1 = Thousands, 2 = Hundreds, 3 = Tens, 4 = Ones
+        let abacusState = [
+            { upper: 0, lower: 0 }, // Rod 0
+            { upper: 0, lower: 0 }, // Rod 1
+            { upper: 0, lower: 0 }, // Rod 2
+            { upper: 0, lower: 0 }, // Rod 3
+            { upper: 0, lower: 0 }  // Rod 4
+        ];
+
+        // Quiz State Variables
+        let quizScore = 0;
+        let quizCorrectAnswers = 0;
+        let quizTransitionMode = 'biasa'; // 'biasa' (delay 1.5s) or 'kilat' (instant next question)
+        let quizMode = 'timed'; // 'timed' or 'endless'
+        let selectedDuration = 10; // Default 10 seconds
+        let timerCountdown = null;
+        let secondsRemaining = 0;
+        let isQuizRunning = false;
+        let currentQuestionReward = 10; // Dynamic reward starts at 10 and decreases by 5 on mistake
+
+        // Interactive Formula Walker State
+        let currentWalkerId = null;
+        let currentWalkerStepIdx = 0;
+        
+        // Step definitions for dynamic interactive formula learning
+        const walkerDemos = {
+            'TC_2_3': {
+                title: "Panduan Langkah demi Langkah: 2 + 3 (Teman Kecil)",
+                steps: [
+                    {
+                        setup: 2,
+                        text: "<strong>Langkah 1: Pasang angka 2 awal.</strong><br>Naikkan 2 manik bawah di tiang satuan menggunakan jari <strong>Jempol</strong> Anda. Amati simulator di kiri sekarang berada di posisi angka 2.",
+                    },
+                    {
+                        setup: 2,
+                        text: "<strong>Langkah 2: Analisis Kebutuhan.</strong><br>Kita ingin menambah <strong>+3</strong>. Tapi manik bawah yang tersisa hanya 2 (tidak cukup).<br>Gunakan bantuan <strong>Teman Kecil dari 3, yaitu 2</strong> (karena 5 - 3 = 2).",
+                    },
+                    {
+                        setup: 7, // 2 + 5 (heaven bead activated)
+                        text: "<strong>Langkah 3: Aktivasi Kelipatan 5.</strong><br>Turunkan manik atas bernilai 5 di tiang satuan menggunakan jari <strong>Telunjuk</strong> (+5).",
+                    },
+                    {
+                        setup: 5, // 7 - 2 (remove 2 earth beads)
+                        text: "<strong>Langkah 4: Buang Temannya!</strong><br>Karena teman kecil dari 3 adalah 2, turunkan 2 manik bawah menggunakan jari <strong>Telunjuk</strong> (-2).",
+                    },
+                    {
+                        setup: 5,
+                        text: "<strong>Langkah 5: Selesai!</strong><br>Hasil akhir di tiang satuan menunjukkan angka <strong>5</strong>.<br>Kombinasi formulanya: 2 + 3 = 2 + 5 - 2 = 5.",
+                    }
+                ]
+            },
+            'TC_4_4': {
+                title: "Panduan Langkah demi Langkah: 4 + 4 (Teman Kecil)",
+                steps: [
+                    {
+                        setup: 4,
+                        text: "<strong>Langkah 1: Pasang angka 4 awal.</strong><br>Naikkan seluruh 4 manik bawah di tiang satuan menggunakan jari <strong>Jempol</strong> Anda.",
+                    },
+                    {
+                        setup: 4,
+                        text: "<strong>Langkah 2: Analisis Kebutuhan.</strong><br>Kita ingin menambah <strong>+4</strong>. Tapi tiang bawah sudah habis!<br>Gunakan bantuan <strong>Teman Kecil dari 4, yaitu 1</strong> (karena 5 - 4 = 1).",
+                    },
+                    {
+                        setup: 9, // 4 + 5 (upper deck down)
+                        text: "<strong>Langkah 3: Aktivasi Kelipatan 5.</strong><br>Turunkan manik atas bernilai 5 di tiang satuan menggunakan jari <strong>Telunjuk</strong> (+5).",
+                    },
+                    {
+                        setup: 8, // 9 - 1 (remove 1 earth bead)
+                        text: "<strong>Langkah 4: Buang Temannya!</strong><br>Karena teman kecil dari 4 adalah 1, turunkan 1 manik bawah menggunakan jari <strong>Telunjuk</strong> (-1).",
+                    },
+                    {
+                        setup: 8,
+                        text: "<strong>Langkah 5: Selesai!</strong><br>Hasil akhir di tiang satuan menunjukkan angka <strong>8</strong>.<br>Kombinasi formulanya: 4 + 4 = 4 + 5 - 1 = 8.",
+                    }
+                ]
+            },
+            'TC_3_2': {
+                title: "Panduan Langkah demi Langkah: 3 + 2 (Teman Kecil)",
+                steps: [
+                    {
+                        setup: 3,
+                        text: "<strong>Langkah 1: Pasang angka 3 awal.</strong><br>Naikkan 3 manik bawah di tiang satuan menggunakan jari <strong>Jempol</strong> Anda.",
+                    },
+                    {
+                        setup: 3,
+                        text: "<strong>Langkah 2: Analisis Kebutuhan.</strong><br>Kita ingin menambah <strong>+2</strong>. Tapi manik bawah tersisa hanya 1.<br>Gunakan bantuan <strong>Teman Kecil dari 2, yaitu 3</strong> (karena 5 - 2 = 3).",
+                    },
+                    {
+                        setup: 8, // 3 + 5
+                        text: "<strong>Langkah 3: Aktivasi Kelipatan 5.</strong><br>Turunkan manik atas bernilai 5 di tiang satuan menggunakan jari <strong>Telunjuk</strong> (+5).",
+                    },
+                    {
+                        setup: 5, // 8 - 3
+                        text: "<strong>Langkah 4: Buang Temannya!</strong><br>Karena teman kecil dari 2 adalah 3, turunkan 3 manik bawah menggunakan jari <strong>Telunjuk</strong> (-3).",
+                    },
+                    {
+                        setup: 5,
+                        text: "<strong>Langkah 5: Selesai!</strong><br>Hasil akhir di tiang satuan menunjukkan angka <strong>5</strong>.<br>Kombinasi formulanya: 3 + 2 = 3 + 5 - 3 = 5.",
+                    }
+                ]
+            },
+            'TB_9_6': {
+                title: "Panduan Langkah demi Langkah: 9 + 6 (Teman Besar)",
+                steps: [
+                    {
+                        setup: 9,
+                        text: "<strong>Langkah 1: Pasang angka 9 awal.</strong><br>Cubit tiang satuan dengan menurunkan manik atas (5) dan menaikkan 4 manik bawah secara bersamaan menggunakan <strong>Jempol & Telunjuk</strong>.",
+                    },
+                    {
+                        setup: 9,
+                        text: "<strong>Langkah 2: Analisis Kebutuhan.</strong><br>Kita ingin menambah <strong>+6</strong>. Tiang satuan sudah penuh!<br>Gunakan bantuan <strong>Teman Besar dari 6, yaitu 4</strong> (karena 10 - 6 = 4).",
+                    },
+                    {
+                        setup: 19, // Add 10 (move tens column)
+                        text: "<strong>Langkah 3: Tembak Tiang Kiri (+10).</strong><br>Naikkan 1 manik bawah di tiang puluhan (tiang nomor 4 dari kiri) menggunakan <strong>Jempol</strong> Anda (+10).",
+                    },
+                    {
+                        setup: 15, // 19 - 4 (remove 4 ones earth beads)
+                        text: "<strong>Langkah 4: Buang Temannya di Tiang Aktif (-4).</strong><br>Turunkan 4 manik bawah di tiang satuan menggunakan jari <strong>Telunjuk</strong> (-4).",
+                    },
+                    {
+                        setup: 15,
+                        text: "<strong>Langkah 5: Selesai!</strong><br>Hasil akhir menunjukkan angka <strong>15</strong> (1 di tiang puluhan, 5 di tiang satuan).<br>Kombinasi formulanya: 9 + 6 = 9 + 10 - 4 = 15.",
+                    }
+                ]
+            },
+            'TB_4_8': {
+                title: "Panduan Langkah demi Langkah: 4 + 8 (Teman Besar)",
+                steps: [
+                    {
+                        setup: 4,
+                        text: "<strong>Langkah 1: Pasang angka 4 awal.</strong><br>Naikkan 4 manik bawah di tiang satuan menggunakan jari <strong>Jempol</strong>.",
+                    },
+                    {
+                        setup: 4,
+                        text: "<strong>Langkah 2: Analisis Kebutuhan.</strong><br>Kita ingin menambah <strong>+8</strong>. Manik bawah habis dan manik atas masih 0, tapi tidak cukup jika ditambah langsung.<br>Gunakan bantuan <strong>Teman Besar dari 8, yaitu 2</strong> (karena 10 - 8 = 2).",
+                    },
+                    {
+                        setup: 14, // Add 10 (tens)
+                        text: "<strong>Langkah 3: Tembak Tiang Kiri (+10).</strong><br>Naikkan 1 manik bawah di tiang puluhan menggunakan jari <strong>Jempol</strong> (+10).",
+                    },
+                    {
+                        setup: 12, // 14 - 2 (remove 2 earth beads from ones)
+                        text: "<strong>Langkah 4: Buang Temannya di Tiang Aktif (-2).</strong><br>Turunkan 2 manik bawah di tiang satuan menggunakan jari <strong>Telunjuk</strong> (-2).",
+                    },
+                    {
+                        setup: 12,
+                        text: "<strong>Langkah 5: Selesai!</strong><br>Hasil akhir menunjukkan angka <strong>12</strong> (1 di tiang puluhan, 2 di tiang satuan).<br>Kombinasi formulanya: 4 + 8 = 4 + 10 - 2 = 12.",
+                    }
+                ]
+            },
+            'TB_6_7': {
+                title: "Panduan Langkah demi Langkah: 6 + 7 (Teman Besar)",
+                steps: [
+                    {
+                        setup: 6,
+                        text: "<strong>Langkah 1: Pasang angka 6 awal.</strong><br>Cubit manik atas (5) dan 1 manik bawah di tiang satuan menggunakan <strong>Jempol & Telunjuk</strong>.",
+                    },
+                    {
+                        setup: 6,
+                        text: "<strong>Langkah 2: Analisis Kebutuhan.</strong><br>Kita ingin menambah <strong>+7</strong>. Manik bawah tersisa tidak cukup.<br>Gunakan bantuan <strong>Teman Besar dari 7, yaitu 3</strong> (karena 10 - 7 = 3).",
+                    },
+                    {
+                        setup: 16, // Add 10 (tens)
+                        text: "<strong>Langkah 3: Tembak Tiang Kiri (+10).</strong><br>Naikkan 1 manik bawah di tiang puluhan menggunakan jari <strong>Jempol</strong> (+10).",
+                    },
+                    {
+                        setup: 13, // 16 - 3 (we need to subtract 3 from 6, which becomes 3)
+                        text: "<strong>Langkah 4: Buang Temannya di Tiang Aktif (-3).</strong><br>Turunkan 3 manik bawah di tiang satuan menggunakan jari <strong>Telunjuk</strong> (-3).",
+                    },
+                    {
+                        setup: 13,
+                        text: "<strong>Langkah 5: Selesai!</strong><br>Hasil akhir menunjukkan angka <strong>13</strong> (1 di tiang puluhan, 3 di tiang satuan).<br>Kombinasi formulanya: 6 + 7 = 6 + 10 - 3 = 13.",
+                    }
+                ]
+            }
+        };
+
+        let currentQuestion = {
+            type: 'read-abacus', // read-abacus or solve-equation
+            questionVal: 0,      // Number to match/solve
+            equation: '',        // String of equation
+            answer: 0,           // Correct numeric answer
+            level: 'easy'
+        };
+
+        // On window load initialization
+        window.onload = function() {
+            renderAbacus();
+            setQuizTransitionMode('biasa'); // Set default visual state
+        };
+
+        // Smooth scroll helper
+        function scrollToElement(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Close any active guided walker demo
+            closeFormulaWalker();
+
+            // Stop any running quiz timer if switching away
+            if (isQuizRunning) {
+                exitQuiz();
+            }
+
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+
+            // Remove active classes from buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-slate-500', 'hover:text-slate-800');
+            });
+
+            // Show active tab
+            document.getElementById(tabId).classList.remove('hidden');
+
+            // Set active class on active button
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-500', 'hover:text-slate-800');
+                activeBtn.classList.add('bg-indigo-600', 'text-white');
+            }
+
+            const valBadge = document.getElementById('abacus-val-badge');
+            const explanationPanel = document.getElementById('abacus-explanation-panel');
+            const quickHelper = document.getElementById('quick-helper-tool');
+            
+            if (tabId === 'tab-kuis') {
+                if (valBadge) valBadge.classList.add('hidden');
+                if (explanationPanel) explanationPanel.classList.add('hidden');
+                if (quickHelper) quickHelper.classList.add('hidden'); // Hide quick helper
+                backToQuizSetup(); // Go to setup screen
+            } else {
+                if (valBadge) valBadge.classList.remove('hidden');
+                if (explanationPanel) explanationPanel.classList.remove('hidden');
+                if (quickHelper) quickHelper.classList.remove('hidden'); // Show quick helper
+            }
+        }
+
+        // --- INTERACTIVE FORMULA WALKER CONTROLLER ---
+        function startFormulaWalker(demoId) {
+            // Scroll up to the simulator so they see the changes live
+            scrollToElement('simulator-section');
+            
+            currentWalkerId = demoId;
+            currentWalkerStepIdx = 0;
+            
+            // Show Walker UI panel
+            const walkerContainer = document.getElementById('formula-walker-container');
+            walkerContainer.classList.remove('hidden');
+            
+            renderWalkerStep();
+        }
+
+        function renderWalkerStep() {
+            const demo = walkerDemos[currentWalkerId];
+            if (!demo) return;
+
+            const step = demo.steps[currentWalkerStepIdx];
+            
+            // Update Text
+            document.getElementById('walker-title').innerText = demo.title;
+            document.getElementById('walker-text').innerHTML = step.text;
+
+            // Update simulator values quietly matching the step setup
+            presetAbacusValueQuietly(step.setup);
+
+            // Update Indicator dots
+            const indicatorContainer = document.getElementById('walker-steps-indicator');
+            indicatorContainer.innerHTML = '';
+            for (let i = 0; i < demo.steps.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${i === currentWalkerStepIdx ? 'bg-amber-400 w-4' : 'bg-indigo-800'}`;
+                indicatorContainer.appendChild(dot);
+            }
+
+            // Disable/Enable Back Button
+            const prevBtn = document.getElementById('walker-prev-btn');
+            if (currentWalkerStepIdx === 0) {
+                prevBtn.disabled = true;
+            } else {
+                prevBtn.disabled = false;
+            }
+
+            // Update text on next/finish button
+            const nextBtn = document.getElementById('walker-next-btn');
+            if (currentWalkerStepIdx === demo.steps.length - 1) {
+                nextBtn.innerHTML = `Selesai <i class="fa-solid fa-circle-check"></i>`;
+            } else {
+                nextBtn.innerHTML = `Lanjut <i class="fa-solid fa-chevron-right"></i>`;
+            }
+        }
+
+        function nextWalkerStep() {
+            const demo = walkerDemos[currentWalkerId];
+            if (currentWalkerStepIdx < demo.steps.length - 1) {
+                currentWalkerStepIdx++;
+                renderWalkerStep();
+            } else {
+                closeFormulaWalker();
+                showToast('success', "Hebat! Anda berhasil menyelesaikan tutorial gerakan jari sempoa ini.");
+            }
+        }
+
+        function prevWalkerStep() {
+            if (currentWalkerStepIdx > 0) {
+                currentWalkerStepIdx--;
+                renderWalkerStep();
+            }
+        }
+
+        function closeFormulaWalker() {
+            document.getElementById('formula-walker-container').classList.add('hidden');
+            currentWalkerId = null;
+            resetAbacus();
+        }
+
+        // Handle Quiz Mode Selection
+        function setQuizMode(mode) {
+            quizMode = mode;
+            const timedBtn = document.getElementById('setup-mode-timed-btn');
+            const endlessBtn = document.getElementById('setup-mode-endless-btn');
+            const durationSection = document.getElementById('setup-duration-section');
+
+            if (mode === 'endless') {
+                endlessBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded bg-indigo-600 text-white shadow-sm transition";
+                timedBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded text-slate-500 hover:text-slate-800 transition";
+                durationSection.classList.add('hidden');
+            } else {
+                timedBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded bg-white text-slate-800 shadow-sm transition";
+                endlessBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded text-slate-500 hover:text-slate-800 transition";
+                durationSection.classList.remove('hidden');
+            }
+            updateSetupView();
+        }
+
+        // Update the setup screen display and local storage retrieval
+        function updateSetupView() {
+            const level = document.getElementById('setup-quiz-level').value;
+            const type = document.getElementById('setup-quiz-type').value;
+            
+            let recordKey = '';
+            if (quizMode === 'endless') {
+                recordKey = `best_score_endless_${level}_${type}`;
+            } else {
+                recordKey = `best_score_timed_${level}_${type}_${selectedDuration}s`;
+            }
+
+            // Load best score with backward compatibility check
+            let bestScore = localStorage.getItem(recordKey);
+            if (bestScore === null && quizMode === 'timed') {
+                const oldKey = `best_score_${level}_${type}_${selectedDuration}s`;
+                bestScore = localStorage.getItem(oldKey) || 0;
+            } else {
+                bestScore = bestScore || 0;
+            }
+            
+            document.getElementById('best-score-display').innerText = `${bestScore} Poin`;
+        }
+
+        // Selection duration controller
+        function selectDuration(seconds) {
+            selectedDuration = seconds;
+            
+            // Toggle active visual styles
+            const durationButtons = document.querySelectorAll('.duration-btn');
+            durationButtons.forEach(btn => {
+                btn.className = "duration-btn py-2 text-center text-xs font-bold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all";
+            });
+
+            const activeBtn = document.getElementById(`timer-${seconds}-btn`);
+            if (activeBtn) {
+                activeBtn.className = "duration-btn py-2 text-center text-xs font-bold rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition-all";
+            }
+
+            updateSetupView();
+        }
+
+        // Configuration Toggle function for Transition mode (syncs both menus)
+        function setQuizTransitionMode(mode) {
+            quizTransitionMode = mode;
+            
+            // Elements for Setup Screen
+            const setupBiasaBtn = document.getElementById('setup-mode-biasa-btn');
+            const setupKilatBtn = document.getElementById('setup-mode-kilat-btn');
+            
+            // Elements for Active Screen
+            const activeBiasaBtn = document.getElementById('active-mode-biasa-btn');
+            const activeKilatBtn = document.getElementById('active-mode-kilat-btn');
+            
+            if (mode === 'kilat') {
+                // Setup Menu styling
+                setupKilatBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded bg-indigo-600 text-white shadow-sm transition";
+                setupBiasaBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded text-slate-500 hover:text-slate-800 transition";
+                
+                // Active Game styling
+                activeKilatBtn.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-600 text-white shadow-sm transition";
+                activeBiasaBtn.className = "px-2 py-0.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-800 transition";
+            } else {
+                // Setup Menu styling
+                setupBiasaBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded bg-white text-slate-800 shadow-sm transition";
+                setupKilatBtn.className = "flex-1 py-1.5 text-center text-[11px] font-bold rounded text-slate-500 hover:text-slate-800 transition";
+                
+                // Active Game styling
+                activeBiasaBtn.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-white text-slate-800 shadow-sm transition";
+                activeKilatBtn.className = "px-2 py-0.5 text-[10px] font-bold rounded text-slate-500 hover:text-slate-800 transition";
+            }
+        }
+
+        // Start Kuis (Transitions from setup to active quiz)
+        function startQuiz() {
+            isQuizRunning = true;
+            quizScore = 0;
+            quizCorrectAnswers = 0;
+
+            // Get configuration variables
+            const level = document.getElementById('setup-quiz-level').value;
+            const type = document.getElementById('setup-quiz-type').value;
+
+            // Sync level & type selector values
+            document.getElementById('quiz-level').value = level;
+            document.getElementById('quiz-type').value = type;
+
+            // Update UI Screen Toggle
+            document.getElementById('quiz-setup-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+
+            document.getElementById('quiz-live-score').innerText = quizScore;
+
+            // Configure Exit Action and Timer Label depending on Endless vs Timed
+            const exitBtn = document.getElementById('quiz-exit-btn');
+            if (quizMode === 'endless') {
+                document.getElementById('quiz-timer').innerText = `∞ Endless`;
+                document.getElementById('quiz-timer').className = "text-sm font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg font-mono";
+                exitBtn.className = "text-xs text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1 transition bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100";
+                exitBtn.innerHTML = "<i class='fa-solid fa-flag-checkered'></i> Selesai";
+            } else {
+                secondsRemaining = selectedDuration;
+                document.getElementById('quiz-timer').innerText = `${secondsRemaining}s`;
+                document.getElementById('quiz-timer').className = "text-sm font-extrabold text-red-600 bg-red-50 border border-red-100 px-2.5 py-0.5 rounded-lg font-mono";
+                exitBtn.className = "text-xs text-slate-400 hover:text-red-600 font-bold flex items-center gap-1 transition";
+                exitBtn.innerHTML = "<i class='fa-solid fa-right-from-bracket'></i> Batal";
+            }
+
+            // Trigger the first question
+            startNewQuestion();
+
+            // Run countdown timer loop if in Timed Mode
+            if (timerCountdown) clearInterval(timerCountdown);
+            if (quizMode === 'timed') {
+                timerCountdown = setInterval(function() {
+                    secondsRemaining--;
+                    document.getElementById('quiz-timer').innerText = `${secondsRemaining}s`;
+                    
+                    if (secondsRemaining <= 0) {
+                        endQuiz();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Router for quiz exit / cancel button
+        function handleQuizExit() {
+            if (quizMode === 'endless') {
+                // Endless mode saves current score when stopping
+                endQuiz();
+            } else {
+                // Timed mode aborts quiz without saving score
+                exitQuiz();
+            }
+        }
+
+        // End Quiz & save records
+        function endQuiz() {
+            isQuizRunning = false;
+            if (timerCountdown) clearInterval(timerCountdown);
+
+            // Hide Active Screen, Show Result Screen
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+            document.getElementById('result-final-score').innerText = quizScore;
+            document.getElementById('result-correct-count').innerText = quizCorrectAnswers;
+
+            // Check and update best score
+            const level = document.getElementById('setup-quiz-level').value;
+            const type = document.getElementById('setup-quiz-type').value;
+            
+            let recordKey = '';
+            if (quizMode === 'endless') {
+                recordKey = `best_score_endless_${level}_${type}`;
+            } else {
+                recordKey = `best_score_timed_${level}_${type}_${selectedDuration}s`;
+            }
+
+            let currentBest = parseInt(localStorage.getItem(recordKey));
+            if (isNaN(currentBest) && quizMode === 'timed') {
+                const oldKey = `best_score_${level}_${type}_${selectedDuration}s`;
+                currentBest = parseInt(localStorage.getItem(oldKey) || 0);
+            } else if (isNaN(currentBest)) {
+                currentBest = 0;
+            }
+
+            const recordAlert = document.getElementById('new-record-alert');
+            if (quizScore > currentBest) {
+                localStorage.setItem(recordKey, quizScore);
+                recordAlert.classList.remove('hidden');
+            } else {
+                recordAlert.classList.add('hidden');
+            }
+            
+            resetAbacus();
+        }
+
+        // Restart Quiz with the same configuration
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Back to setup configuration
+        function backToQuizSetup() {
+            isQuizRunning = false;
+            if (timerCountdown) clearInterval(timerCountdown);
+
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-setup-screen').classList.remove('hidden');
+
+            updateSetupView();
+            resetAbacus();
+        }
+
+        // Cancel / Exit the quiz early
+        function exitQuiz() {
+            backToQuizSetup();
+            showToast('info', 'Simulasi ujian dibatalkan.');
+        }
+
+        // Render the exact visual representation of the abacus state
+        function renderAbacus() {
+            let totalValue = 0;
+
+            for (let r = 0; r < 5; r++) {
+                const rodData = abacusState[r];
+                const upperBead = document.getElementById(`bead-${r}-upper`);
+                const lower1 = document.getElementById(`bead-${r}-lower-1`);
+                const lower2 = document.getElementById(`bead-${r}-lower-2`);
+                const lower3 = document.getElementById(`bead-${r}-lower-3`);
+                const lower4 = document.getElementById(`bead-${r}-lower-4`);
+
+                // Calculate Single Rod Value
+                const rodVal = rodData.upper + rodData.lower;
+                const multiplier = Math.pow(10, 4 - r);
+                totalValue += rodVal * multiplier;
+
+                // Set individual rod numerical indicator underneath
+                document.getElementById(`val-rod-${r}`).innerText = rodVal;
+
+                // Render Upper Bead Position (Heaven Bead, Val 5)
+                if (rodData.upper === 5) {
+                    // Pushed down to rest against divider beam
+                    upperBead.style.transform = "translateY(55px)";
+                    upperBead.classList.remove('from-amber-600', 'to-amber-700');
+                    upperBead.classList.add('from-amber-500', 'to-amber-600', 'ring-2', 'ring-amber-300');
+                } else {
+                    // Rest up top
+                    upperBead.style.transform = "translateY(0px)";
+                    upperBead.classList.remove('from-amber-500', 'to-amber-600', 'ring-2', 'ring-amber-300');
+                    upperBead.classList.add('from-amber-600', 'to-amber-700');
+                }
+
+                // Render Lower Beads Positions (Earth Beads, Val 1 each)
+                const lowerCount = rodData.lower;
+
+                // Setup default styling
+                const beads = [lower1, lower2, lower3, lower4];
+                beads.forEach((bead, index) => {
+                    const beadPos = index + 1; // 1 to 4
+                    if (beadPos <= lowerCount) {
+                        // Bead is pushed UP (Active state)
+                        const offsetUp = (beadPos - 1) * 26; 
+                        bead.style.transform = `translateY(-${115 - offsetUp}px)`;
+                        bead.classList.remove('from-slate-600', 'to-slate-700');
+                        bead.classList.add('from-indigo-500', 'to-indigo-600', 'ring-2', 'ring-indigo-300');
+                    } else {
+                        // Bead is pushed DOWN (Inactive state)
+                        const offsetDown = (4 - beadPos) * 26;
+                        bead.style.transform = `translateY(-${offsetDown}px)`;
+                        bead.classList.remove('from-indigo-500', 'to-indigo-600', 'ring-2', 'ring-indigo-300');
+                        bead.classList.add('from-slate-600', 'to-slate-700');
+                    }
+                });
+            }
+
+            // Display Digital Value Output
+            const formattedVal = String(totalValue).padStart(5, '0');
+            document.getElementById('abacus-total-value').innerText = formattedVal;
+            document.getElementById('abacus-total-friendly').innerText = formatValueToWords(totalValue);
+        }
+
+        // Action when user clicks/toggles an Upper Bead
+        function toggleUpperBead(rodIdx) {
+            // Disable custom clicking during a guided tutorial to avoid confusing state
+            if (currentWalkerId !== null) return;
+
+            if (abacusState[rodIdx].upper === 5) {
+                abacusState[rodIdx].upper = 0;
+            } else {
+                abacusState[rodIdx].upper = 5;
+            }
+            renderAbacus();
+            triggerQuizVerificationIfNeeded();
+        }
+
+        // Action when user clicks a Lower Bead (beadNum from 1 to 4)
+        function clickLowerBead(rodIdx, beadNum) {
+            // Disable custom clicking during a guided tutorial to avoid confusing state
+            if (currentWalkerId !== null) return;
+
+            const currentState = abacusState[rodIdx].lower;
+            if (currentState === beadNum) {
+                abacusState[rodIdx].lower = beadNum - 1;
+            } else {
+                abacusState[rodIdx].lower = beadNum;
+            }
+            renderAbacus();
+            triggerQuizVerificationIfNeeded();
+        }
+
+        // Reset all rods to zero value
+        function resetAbacus() {
+            abacusState = [
+                { upper: 0, lower: 0 },
+                { upper: 0, lower: 0 },
+                { upper: 0, lower: 0 },
+                { upper: 0, lower: 0 },
+                { upper: 0, lower: 0 }
+            ];
+            renderAbacus();
+        }
+
+        // Preset abacus directly with a certain value (supporting 0 to 99999)
+        function presetAbacusValue(val) {
+            // Block preset if walker demo is currently active
+            if (currentWalkerId !== null) {
+                closeFormulaWalker();
+            }
+            presetAbacusValueQuietly(val);
+            showToast('info', `Sempoa diatur ke nilai: ${val}`);
+        }
+
+        // Convert big numerical numbers to indonesian readable string
+        function formatValueToWords(val) {
+            if (val === 0) return "Nol";
+            return val.toLocaleString('id-ID');
+        }
+
+        // Generate and configure a dynamic randomized quiz
+        function startNewQuestion() {
+            // Reset question reward potential back to 10
+            currentQuestionReward = 10;
+            document.getElementById('current-question-pot').innerText = currentQuestionReward;
+
+            const level = document.getElementById('quiz-level').value;
+            const type = document.getElementById('quiz-type').value;
+            
+            currentQuestion.level = level;
+            currentQuestion.type = type;
+
+            let num1 = 0;
+            let num2 = 0;
+            let equationText = '';
+            let correctAnswer = 0;
+
+            if (level === 'easy') {
+                if (type === 'read-abacus') {
+                    correctAnswer = Math.floor(Math.random() * 89) + 10; // 10 to 99
+                    equationText = `Berapakah nilai manik sempoa di samping?`;
+                } else {
+                    num1 = Math.floor(Math.random() * 4) + 1; // 1 to 4
+                    num2 = Math.floor(Math.random() * (4 - num1)) + 1; // ensures total <= 4 without formulas
+                    correctAnswer = num1 + num2;
+                    equationText = `${num1} + ${num2} = ?`;
+                }
+            } else if (level === 'medium') {
+                if (type === 'read-abacus') {
+                    correctAnswer = Math.floor(Math.random() * 899) + 100; // 100 to 999
+                    equationText = `Berapakah nilai manik sempoa di samping?`;
+                } else {
+                    const smallFriendPairs = [
+                        { eq: "3 + 3", ans: 6 },
+                        { eq: "4 + 2", ans: 6 },
+                        { eq: "2 + 4", ans: 6 },
+                        { eq: "4 + 3", ans: 7 },
+                        { eq: "3 + 2", ans: 5 },
+                        { eq: "4 + 4", ans: 8 }
+                    ];
+                    const chosen = smallFriendPairs[Math.floor(Math.random() * smallFriendPairs.length)];
+                    equationText = chosen.eq;
+                    correctAnswer = chosen.ans;
+                }
+            } else {
+                if (type === 'read-abacus') {
+                    correctAnswer = Math.floor(Math.random() * 8999) + 1000; // 1000 to 9999
+                    equationText = `Berapakah nilai manik sempoa di samping?`;
+                } else {
+                    const bigFriendPairs = [
+                        { eq: "9 + 6", ans: 15 },
+                        { eq: "8 + 5", ans: 13 },
+                        { eq: "7 + 8", ans: 15 },
+                        { eq: "4 + 8", ans: 12 },
+                        { eq: "6 + 7", ans: 13 },
+                        { eq: "9 + 5", ans: 14 }
+                    ];
+                    const chosen = bigFriendPairs[Math.floor(Math.random() * bigFriendPairs.length)];
+                    equationText = chosen.eq;
+                    correctAnswer = chosen.ans;
+                }
+            }
+
+            // Save details to state
+            currentQuestion.answer = correctAnswer;
+            currentQuestion.equation = equationText;
+
+            // Render UI based on quiz type
+            const promptTypeLabel = document.getElementById('quiz-prompt-type');
+            const questionTextLabel = document.getElementById('question-text');
+            const subtextLabel = document.getElementById('question-subtext');
+            const interactionArea = document.getElementById('quiz-interaction-area');
+
+            interactionArea.innerHTML = ''; // Clear prior buttons
+
+            if (type === 'read-abacus') {
+                promptTypeLabel.innerText = "KUIS: BACA NILAI SEMPOA";
+                questionTextLabel.innerText = "Lihat Simulator Sempoa!";
+                subtextLabel.innerText = "Sistem telah menyusun pola manik di simulator kiri. Tebak angkanya!";
+
+                // Instantly setup simulator with correct value
+                presetAbacusValueQuietly(correctAnswer);
+
+                // Provide multiple choices
+                const wrongAns1 = correctAnswer + (Math.random() > 0.5 ? 10 : -10);
+                const wrongAns2 = correctAnswer + (Math.random() > 0.5 ? 1 : -1);
+                const wrongAns3 = correctAnswer + (Math.random() > 0.5 ? 5 : -5);
+
+                const choices = [correctAnswer, wrongAns1, wrongAns2, wrongAns3]
+                    .filter((v, i, self) => self.indexOf(v) === i && v >= 0) // remove duplicates & negatives
+                    .sort(() => Math.random() - 0.5);
+
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-2 gap-2";
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = "choice-btn bg-white hover:bg-slate-100 border-2 border-slate-200 text-slate-800 font-extrabold py-3 px-4 rounded-xl transition transform active:scale-95 text-sm";
+                    btn.innerText = formatValueToWords(choice);
+                    // Pass the button element itself so we can gray it out on error
+                    btn.onclick = () => submitAnswer(choice, btn);
+                    grid.appendChild(btn);
+                });
+                interactionArea.appendChild(grid);
+
+            } else {
+                promptTypeLabel.innerText = "KUIS: SELESAIKAN OPERASI";
+                questionTextLabel.innerText = equationText;
+                subtextLabel.innerText = "Atur manik di sempoa kiri untuk menyusun hasil operasi, kuis otomatis terdeteksi jika jawaban benar.";
+
+                // Reset simulator so student can solve manually
+                resetAbacus();
+
+                // Create check answer button
+                const checkBtn = document.createElement('button');
+                checkBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl transition shadow-md shadow-emerald-600/10 flex items-center justify-center gap-2 text-sm";
+                checkBtn.innerHTML = `<i class="fa-solid fa-square-check"></i> Periksa Jawaban Sempoa Saya`;
+                checkBtn.onclick = () => {
+                    const currentAbacusVal = getAbacusValue();
+                    submitAnswer(currentAbacusVal); // We don't pass the check button, so they can keep trying
+                };
+                interactionArea.appendChild(checkBtn);
+            }
+        }
+
+        // Get total numerical value currently on abacus
+        function getAbacusValue() {
+            let total = 0;
+            for (let r = 0; r < 5; r++) {
+                const rodVal = abacusState[r].upper + abacusState[r].lower;
+                total += rodVal * Math.pow(10, 4 - r);
+            }
+            return total;
+        }
+
+        // Quietly set abacus state without triggering informative toasts
+        function presetAbacusValueQuietly(val) {
+            const valStr = String(val).padStart(5, '0');
+            for (let r = 0; r < 5; r++) {
+                const digit = parseInt(valStr[r]);
+                if (digit >= 5) {
+                    abacusState[r].upper = 5;
+                    abacusState[r].lower = digit - 5;
+                } else {
+                    abacusState[r].upper = 0;
+                    abacusState[r].lower = digit;
+                }
+            }
+            renderAbacus();
+        }
+
+        // Handle answer submission
+        function submitAnswer(userAnswer, btnElement = null) {
+            if (!isQuizRunning) return; // Ignore answers if time is already up
+
+            const correctAnswer = currentQuestion.answer;
+            if (userAnswer === correctAnswer) {
+                // Add remaining dynamic question reward to general quiz score
+                quizScore += currentQuestionReward;
+                quizCorrectAnswers++;
+                document.getElementById('quiz-live-score').innerText = quizScore;
+                
+                // Disable all active interaction buttons so user cannot click after correct answer
+                const buttons = document.querySelectorAll('#quiz-interaction-area button');
+                buttons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('pointer-events-none');
+                });
+
+                // Check lightning / flash transition mode
+                if (quizTransitionMode === 'kilat') {
+                    showToast('success', `⚡ Benar! (+${currentQuestionReward})`, 700);
+                    startNewQuestion();
+                } else {
+                    showToast('success', `🎉 Benar! Skor +${currentQuestionReward}.`);
+                    setTimeout(() => {
+                        if (isQuizRunning) startNewQuestion();
+                    }, 1500);
+                }
+            } else {
+                // WRONG ANSWER ATTEMPT
+                // Deduct 5 points from the potential value of this question
+                currentQuestionReward -= 5;
+                document.getElementById('current-question-pot').innerText = currentQuestionReward;
+
+                if (btnElement) {
+                    // Turn button grey, strike-through text, disable pointer clicks
+                    btnElement.disabled = true;
+                    btnElement.className = "bg-slate-100 text-slate-400 border-slate-200 font-bold py-3 px-4 rounded-xl text-sm cursor-not-allowed pointer-events-none line-through";
+                }
+
+                // Show warning notification without revealing the correct answer
+                showToast('error', `❌ Jawaban salah! Nilai soal berkurang menjadi ${currentQuestionReward}. Silakan coba lagi.`, 3000);
+            }
+        }
+
+        // Skip current question
+        function skipQuestion() {
+            if (isQuizRunning) {
+                startNewQuestion();
+                showToast('info', 'Pertanyaan berhasil dilewati.');
+            }
+        }
+
+        // Beautiful Toast controller
+        function showToast(type, message, duration = 4000) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-message');
+
+            // Setup colors based on type
+            if (type === 'success') {
+                toast.className = "bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex items-center justify-between shadow-md transition-all duration-300";
+                icon.innerHTML = "<i class='fa-solid fa-circle-check text-emerald-600 text-lg animate-bounce'></i>";
+            } else if (type === 'error') {
+                toast.className = "bg-red-50 border border-red-200 text-red-800 p-4 rounded-xl flex items-center justify-between shadow-md transition-all duration-300";
+                icon.innerHTML = "<i class='fa-solid fa-circle-xmark text-red-600 text-lg'></i>";
+            } else {
+                toast.className = "bg-indigo-50 border border-indigo-200 text-indigo-800 p-4 rounded-xl flex items-center justify-between shadow-md transition-all duration-300";
+                icon.innerHTML = "<i class='fa-solid fa-circle-info text-indigo-600 text-lg'></i>";
+            }
+
+            msgEl.innerText = message;
+            toast.classList.remove('hidden');
+
+            // Set auto hide timer
+            if (window.toastTimeout) {
+                clearTimeout(window.toastTimeout);
+            }
+            window.toastTimeout = setTimeout(() => {
+                hideToast();
+            }, duration);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            if (toast) {
+                toast.classList.add('hidden');
+            }
+        }
+
+        // Live automatic verification if using formula mode
+        function triggerQuizVerificationIfNeeded() {
+            if (isQuizRunning && currentQuestion.type === 'solve-equation') {
+                const currentVal = getAbacusValue();
+                if (currentVal === currentQuestion.answer) {
+                    submitAnswer(currentVal);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
