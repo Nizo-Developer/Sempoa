@@ -470,7 +470,10 @@
                                 <option value="easy">Level 1: Tanpa Rumus (Mudah)</option>
                                 <option value="medium">Level 2: Teman Kecil (Sedang)</option>
                                 <option value="hard">Level 3: Teman Besar (Sulit)</option>
+                                <option value="expert">Level 4: Kombinasi & Campuran (Sangat Sulit)</option>
+                                <option value="master">Level 5: Puluhan & Ratusan (Master/Interview)</option>
                             </select>
+                            <div class="text-[10px] text-slate-400 mt-1">💡 <strong>Mekanisme Auto-Naik Tingkat:</strong> Jawab 3 soal berturut-turut dengan benar pada kuis operasi untuk naik tingkat kesulitan secara otomatis!</div>
                         </div>
 
                         <div>
@@ -542,10 +545,20 @@
 
                 <!-- SCREEN 2: ACTIVE QUIZ -->
                 <div id="quiz-active-screen" class="space-y-4 hidden">
-                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    
+                    <!-- Auto Escalation Animation Header -->
+                    <div id="level-up-banner" class="hidden bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-extrabold text-center text-xs p-2.5 rounded-xl border border-amber-400 animate-bounce flex items-center justify-center gap-2">
+                        🎉 <span id="level-up-msg">NAIK TINGKAT KESULITAN!</span> 🎉
+                    </div>
+
+                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200 flex-wrap gap-2">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs font-semibold text-slate-500">Sisa Waktu:</span>
                             <span id="quiz-timer" class="text-sm font-extrabold text-red-600 bg-red-50 border border-red-100 px-2.5 py-0.5 rounded-lg font-mono">10s</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">Streak:</span>
+                            <span id="quiz-live-streak" class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">🔥 0/3</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs font-semibold text-slate-500">Skor:</span>
@@ -574,10 +587,17 @@
                     <!-- Question Card Container -->
                     <div class="bg-slate-50 rounded-xl p-5 border border-slate-150 text-center relative overflow-hidden">
                         <div class="flex justify-between items-center mb-2">
-                            <span class="text-[10px] text-indigo-500 font-extrabold uppercase tracking-widest block" id="quiz-prompt-type">Pertanyaan Kuis</span>
+                            <div class="flex items-center gap-1 text-indigo-500 font-extrabold uppercase tracking-widest text-[10px]" id="quiz-prompt-type">
+                                <span>KUIS SEMPOA</span>
+                            </div>
                             <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">Nilai Soal: <span id="current-question-pot">10</span></span>
                         </div>
                         
+                        <!-- Current Level Label inside Active Quiz -->
+                        <div class="text-left mb-2">
+                            <span class="text-[9px] bg-indigo-100 text-indigo-800 font-extrabold px-2 py-0.5 rounded uppercase" id="quiz-active-level-label">Level 1: Tanpa Rumus</span>
+                        </div>
+
                         <!-- Question Text Area -->
                         <div class="min-h-[60px] flex flex-col justify-center items-center">
                             <p id="question-text" class="text-xl md:text-2xl font-extrabold text-slate-950 tracking-wide"></p>
@@ -660,13 +680,17 @@
         // Quiz State Variables
         let quizScore = 0;
         let quizCorrectAnswers = 0;
-        let quizTransitionMode = 'biasa'; // 'biasa' (delay 1.5s) or 'kilat' (instant next question)
+        let quizTransitionMode = 'biasa'; // 'biasa' or 'kilat'
         let quizMode = 'timed'; // 'timed' or 'endless'
         let selectedDuration = 10; // Default 10 seconds
         let timerCountdown = null;
         let secondsRemaining = 0;
         let isQuizRunning = false;
         let currentQuestionReward = 10; // Dynamic reward starts at 10 and decreases by 5 on mistake
+        
+        // Auto escalation & duplicate prevention trackers
+        let consecutiveCorrect = 0; // Win streak counter
+        let askedQuestionsHistory = []; // Session asked questions logger
 
         // Interactive Formula Walker State
         let currentWalkerId = null;
@@ -834,6 +858,15 @@
             level: 'easy'
         };
 
+        // Custom friendly names for difficulty levels
+        const levelNames = {
+            'easy': 'Level 1: Tanpa Rumus',
+            'medium': 'Level 2: Teman Kecil',
+            'hard': 'Level 3: Teman Besar',
+            'expert': 'Level 4: Kombinasi & Campuran',
+            'master': 'Level 5: Master Puluhan & Ratusan'
+        };
+
         // On window load initialization
         window.onload = function() {
             renderAbacus();
@@ -967,6 +1000,7 @@
             }
         }
 
+        // Close Visual Guide Walker
         function closeFormulaWalker() {
             document.getElementById('formula-walker-container').classList.add('hidden');
             currentWalkerId = null;
@@ -1070,6 +1104,8 @@
             isQuizRunning = true;
             quizScore = 0;
             quizCorrectAnswers = 0;
+            consecutiveCorrect = 0; // Clear win streak
+            askedQuestionsHistory = []; // Clear asked history list
 
             // Get configuration variables
             const level = document.getElementById('setup-quiz-level').value;
@@ -1085,6 +1121,7 @@
             document.getElementById('quiz-active-screen').classList.remove('hidden');
 
             document.getElementById('quiz-live-score').innerText = quizScore;
+            document.getElementById('quiz-live-streak').innerText = `🔥 0/3`;
 
             // Configure Exit Action and Timer Label depending on Endless vs Timed
             const exitBtn = document.getElementById('quiz-exit-btn');
@@ -1314,7 +1351,7 @@
             return val.toLocaleString('id-ID');
         }
 
-        // Generate and configure a dynamic randomized quiz
+        // Generate and configure a dynamic randomized quiz (WITHOUT DUPLICATING)
         function startNewQuestion() {
             // Reset question reward potential back to 10
             currentQuestionReward = 10;
@@ -1323,58 +1360,168 @@
             const level = document.getElementById('quiz-level').value;
             const type = document.getElementById('quiz-type').value;
             
+            // Render active level label inside game
+            document.getElementById('quiz-active-level-label').innerText = levelNames[level] || 'Kuis';
+
             currentQuestion.level = level;
             currentQuestion.type = type;
 
-            let num1 = 0;
-            let num2 = 0;
             let equationText = '';
             let correctAnswer = 0;
+            let hashVal = '';
+            
+            // Max attempt loop to generate unique question
+            let attempts = 0;
+            const maxAttempts = 30;
 
-            if (level === 'easy') {
-                if (type === 'read-abacus') {
-                    correctAnswer = Math.floor(Math.random() * 89) + 10; // 10 to 99
-                    equationText = `Berapakah nilai manik sempoa di samping?`;
-                } else {
-                    num1 = Math.floor(Math.random() * 4) + 1; // 1 to 4
-                    num2 = Math.floor(Math.random() * (4 - num1)) + 1; // ensures total <= 4 without formulas
-                    correctAnswer = num1 + num2;
-                    equationText = `${num1} + ${num2} = ?`;
+            do {
+                attempts++;
+                if (level === 'easy') {
+                    if (type === 'read-abacus') {
+                        correctAnswer = Math.floor(Math.random() * 89) + 10; // 10 to 99
+                        equationText = `Berapakah nilai manik sempoa di samping?`;
+                    } else {
+                        // Level 1: Tanpa Rumus (Simple 1-digit +/-)
+                        const simplePairs = [
+                            { eq: "2 + 2", ans: 4 },
+                            { eq: "3 + 1", ans: 4 },
+                            { eq: "1 + 3", ans: 4 },
+                            { eq: "5 + 2", ans: 7 },
+                            { eq: "5 + 4", ans: 9 },
+                            { eq: "6 + 3", ans: 9 },
+                            { eq: "4 - 2", ans: 2 },
+                            { eq: "3 - 1", ans: 2 },
+                            { eq: "7 - 5", ans: 2 },
+                            { eq: "8 - 3", ans: 5 },
+                            { eq: "9 - 4", ans: 5 },
+                            { eq: "5 + 3", ans: 8 }
+                        ];
+                        const chosen = simplePairs[Math.floor(Math.random() * simplePairs.length)];
+                        equationText = chosen.eq;
+                        correctAnswer = chosen.ans;
+                    }
+                } else if (level === 'medium') {
+                    if (type === 'read-abacus') {
+                        correctAnswer = Math.floor(Math.random() * 899) + 100; // 100 to 999
+                        equationText = `Berapakah nilai manik sempoa di samping?`;
+                    } else {
+                        // Level 2: Teman Kecil (TC) Only
+                        const smallFriendPairs = [
+                            { eq: "3 + 3", ans: 6 },
+                            { eq: "4 + 2", ans: 6 },
+                            { eq: "2 + 4", ans: 6 },
+                            { eq: "4 + 3", ans: 7 },
+                            { eq: "3 + 2", ans: 5 },
+                            { eq: "4 + 4", ans: 8 },
+                            { eq: "1 + 4", ans: 5 },
+                            { eq: "2 + 3", ans: 5 },
+                            { eq: "5 - 4", ans: 1 },
+                            { eq: "5 - 3", ans: 2 },
+                            { eq: "5 - 2", ans: 3 },
+                            { eq: "5 - 1", ans: 4 },
+                            { eq: "6 - 4", ans: 2 },
+                            { eq: "7 - 3", ans: 4 },
+                            { eq: "8 - 4", ans: 4 }
+                        ];
+                        const chosen = smallFriendPairs[Math.floor(Math.random() * smallFriendPairs.length)];
+                        equationText = chosen.eq;
+                        correctAnswer = chosen.ans;
+                    }
+                } else if (level === 'hard') {
+                    if (type === 'read-abacus') {
+                        correctAnswer = Math.floor(Math.random() * 8999) + 1000; // 1000 to 9999
+                        equationText = `Berapakah nilai manik sempoa di samping?`;
+                    } else {
+                        // Level 3: Teman Besar (TB) Only
+                        const bigFriendPairs = [
+                            { eq: "9 + 6", ans: 15 },
+                            { eq: "8 + 5", ans: 13 },
+                            { eq: "7 + 8", ans: 15 },
+                            { eq: "4 + 8", ans: 12 },
+                            { eq: "6 + 7", ans: 13 },
+                            { eq: "9 + 5", ans: 14 },
+                            { eq: "9 + 9", ans: 18 },
+                            { eq: "8 + 8", ans: 16 },
+                            { eq: "7 + 7", ans: 14 },
+                            { eq: "6 + 6", ans: 12 },
+                            { eq: "5 + 8", ans: 13 },
+                            { eq: "12 - 8", ans: 4 },
+                            { eq: "15 - 9", ans: 6 },
+                            { eq: "11 - 6", ans: 5 },
+                            { eq: "13 - 7", ans: 6 },
+                            { eq: "14 - 8", ans: 6 },
+                            { eq: "16 - 9", ans: 7 }
+                        ];
+                        const chosen = bigFriendPairs[Math.floor(Math.random() * bigFriendPairs.length)];
+                        equationText = chosen.eq;
+                        correctAnswer = chosen.ans;
+                    }
+                } else if (level === 'expert') {
+                    if (type === 'read-abacus') {
+                        correctAnswer = Math.floor(Math.random() * 19999) + 10000; // 10000 to 29999
+                        equationText = `Berapakah nilai manik sempoa di samping?`;
+                    } else {
+                        // Level 4: Kombinasi & Campuran Multi-langkah
+                        const expertPairs = [
+                            { eq: "3 + 4 - 2", ans: 5 },
+                            { eq: "2 + 3 + 9", ans: 14 },
+                            { eq: "4 + 4 + 8", ans: 16 },
+                            { eq: "9 - 5 + 8", ans: 12 },
+                            { eq: "6 + 7 - 5", ans: 8 },
+                            { eq: "8 + 5 - 4", ans: 9 },
+                            { eq: "7 + 7 + 3", ans: 17 },
+                            { eq: "15 - 8 + 4", ans: 11 },
+                            { eq: "11 - 6 + 9", ans: 14 },
+                            { eq: "14 - 7 - 3", ans: 4 },
+                            { eq: "5 + 4 + 9", ans: 18 },
+                            { eq: "3 + 3 + 8", ans: 14 },
+                            { eq: "8 - 4 + 7", ans: 11 },
+                            { eq: "12 - 9 + 8", ans: 11 },
+                            { eq: "2 + 4 + 6", ans: 12 }
+                        ];
+                        const chosen = expertPairs[Math.floor(Math.random() * expertPairs.length)];
+                        equationText = chosen.eq;
+                        correctAnswer = chosen.ans;
+                    }
+                } else { // 'master'
+                    if (type === 'read-abacus') {
+                        correctAnswer = Math.floor(Math.random() * 89999) + 10000; // 10000 to 99999
+                        equationText = `Berapakah nilai manik sempoa di samping?`;
+                    } else {
+                        // Level 5: Puluhan & Ratusan (Master / Interview Level)
+                        const masterPairs = [
+                            { eq: "23 + 14", ans: 37 },
+                            { eq: "35 + 22", ans: 57 },
+                            { eq: "48 - 13", ans: 35 },
+                            { eq: "57 - 24", ans: 33 },
+                            { eq: "12 + 19", ans: 31 },
+                            { eq: "45 + 18", ans: 63 },
+                            { eq: "88 - 19", ans: 69 },
+                            { eq: "125 + 50", ans: 175 },
+                            { eq: "240 - 110", ans: 130 },
+                            { eq: "62 + 19", ans: 81 },
+                            { eq: "14 + 18", ans: 32 },
+                            { eq: "73 - 25", ans: 48 },
+                            { eq: "150 - 60", ans: 90 },
+                            { eq: "85 + 45", ans: 130 },
+                            { eq: "300 + 450", ans: 750 }
+                        ];
+                        const chosen = masterPairs[Math.floor(Math.random() * masterPairs.length)];
+                        equationText = chosen.eq;
+                        correctAnswer = chosen.ans;
+                    }
                 }
-            } else if (level === 'medium') {
-                if (type === 'read-abacus') {
-                    correctAnswer = Math.floor(Math.random() * 899) + 100; // 100 to 999
-                    equationText = `Berapakah nilai manik sempoa di samping?`;
-                } else {
-                    const smallFriendPairs = [
-                        { eq: "3 + 3", ans: 6 },
-                        { eq: "4 + 2", ans: 6 },
-                        { eq: "2 + 4", ans: 6 },
-                        { eq: "4 + 3", ans: 7 },
-                        { eq: "3 + 2", ans: 5 },
-                        { eq: "4 + 4", ans: 8 }
-                    ];
-                    const chosen = smallFriendPairs[Math.floor(Math.random() * smallFriendPairs.length)];
-                    equationText = chosen.eq;
-                    correctAnswer = chosen.ans;
-                }
-            } else {
-                if (type === 'read-abacus') {
-                    correctAnswer = Math.floor(Math.random() * 8999) + 1000; // 1000 to 9999
-                    equationText = `Berapakah nilai manik sempoa di samping?`;
-                } else {
-                    const bigFriendPairs = [
-                        { eq: "9 + 6", ans: 15 },
-                        { eq: "8 + 5", ans: 13 },
-                        { eq: "7 + 8", ans: 15 },
-                        { eq: "4 + 8", ans: 12 },
-                        { eq: "6 + 7", ans: 13 },
-                        { eq: "9 + 5", ans: 14 }
-                    ];
-                    const chosen = bigFriendPairs[Math.floor(Math.random() * bigFriendPairs.length)];
-                    equationText = chosen.eq;
-                    correctAnswer = chosen.ans;
-                }
+                
+                // Construct uniquely identifying hash for question
+                hashVal = `${level}_${type}_${equationText}_${correctAnswer}`;
+
+            } while (askedQuestionsHistory.includes(hashVal) && attempts < maxAttempts);
+
+            // Logging question to session history
+            askedQuestionsHistory.push(hashVal);
+            if (askedQuestionsHistory.length > 40) {
+                // Garbage collect history list if too large
+                askedQuestionsHistory.shift();
             }
 
             // Save details to state
@@ -1473,7 +1620,10 @@
                 // Add remaining dynamic question reward to general quiz score
                 quizScore += currentQuestionReward;
                 quizCorrectAnswers++;
+                consecutiveCorrect++; // Win streak increases
+
                 document.getElementById('quiz-live-score').innerText = quizScore;
+                document.getElementById('quiz-live-streak').innerText = `🔥 ${consecutiveCorrect}/3`;
                 
                 // Disable all active interaction buttons so user cannot click after correct answer
                 const buttons = document.querySelectorAll('#quiz-interaction-area button');
@@ -1482,18 +1632,53 @@
                     btn.classList.add('pointer-events-none');
                 });
 
+                // Auto Escalation Engine Check (3 in a row triggers level up!)
+                let levelUpTriggered = false;
+                const currentLvl = document.getElementById('quiz-level').value;
+                let nextLvl = currentLvl;
+
+                if (consecutiveCorrect >= 3) {
+                    if (currentLvl === 'easy') nextLvl = 'medium';
+                    else if (currentLvl === 'medium') nextLvl = 'hard';
+                    else if (currentLvl === 'hard') nextLvl = 'expert';
+                    else if (currentLvl === 'expert') nextLvl = 'master';
+                    
+                    if (nextLvl !== currentLvl) {
+                        levelUpTriggered = true;
+                        consecutiveCorrect = 0; // Reset streak counter for next level
+                        document.getElementById('quiz-level').value = nextLvl;
+                        
+                        // Sync selector value on setup screen
+                        document.getElementById('setup-quiz-level').value = nextLvl;
+                    }
+                }
+
+                if (levelUpTriggered) {
+                    // Show Level Up Banner & Message
+                    const levelUpBanner = document.getElementById('level-up-banner');
+                    document.getElementById('level-up-msg').innerText = `HEBAT! NAIK KE ${levelNames[nextLvl].toUpperCase()}!`;
+                    levelUpBanner.classList.remove('hidden');
+
+                    setTimeout(() => {
+                        levelUpBanner.classList.add('hidden');
+                    }, 4000);
+                }
+
                 // Check lightning / flash transition mode
                 if (quizTransitionMode === 'kilat') {
-                    showToast('success', `⚡ Benar! (+${currentQuestionReward})`, 700);
+                    showToast('success', levelUpTriggered ? `🏆 NAIK LEVEL! (+${currentQuestionReward} Poin)` : `⚡ Benar! (+${currentQuestionReward} Poin)`, 700);
                     startNewQuestion();
                 } else {
-                    showToast('success', `🎉 Benar! Skor +${currentQuestionReward}.`);
+                    showToast('success', levelUpTriggered ? `🏆 Luar Biasa! Anda Naik Tingkat ke ${levelNames[nextLvl]}!` : `🎉 Benar! Skor +${currentQuestionReward}.`);
                     setTimeout(() => {
                         if (isQuizRunning) startNewQuestion();
                     }, 1500);
                 }
             } else {
                 // WRONG ANSWER ATTEMPT
+                consecutiveCorrect = 0; // Streak broken!
+                document.getElementById('quiz-live-streak').innerText = `🔥 0/3`;
+
                 // Deduct 5 points from the potential value of this question
                 currentQuestionReward -= 5;
                 document.getElementById('current-question-pot').innerText = currentQuestionReward;
@@ -1512,6 +1697,8 @@
         // Skip current question
         function skipQuestion() {
             if (isQuizRunning) {
+                consecutiveCorrect = 0; // Streak broken when skipped
+                document.getElementById('quiz-live-streak').innerText = `🔥 0/3`;
                 startNewQuestion();
                 showToast('info', 'Pertanyaan berhasil dilewati.');
             }
